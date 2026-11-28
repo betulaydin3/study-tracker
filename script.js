@@ -13,6 +13,8 @@ const finishBtn = document.querySelector("#finish-btn");
 const sessionHistory = document.querySelector("#session-history");
 const h3 = document.querySelector("#h3");
 const paragraph = document.querySelector("#p");
+const select = document.querySelector("select")
+
 h3.hidden = true;
 paragraph.hidden = true;
 
@@ -79,15 +81,18 @@ function addTask() {
     }
     const task = {
         title: taskName,
-        completed: false
+        completed: false,
+        id: Date.now()
     };
     tasks.push(task);
+    console.log(tasks)
     localStorage.setItem("tasks", JSON.stringify(tasks));
     if (display === "active" || display === "all") {
         showTask(task);
     }
     input.value = "";
     input.focus();
+    savedTasks()
 };
 
 function showTask(task) {
@@ -122,13 +127,14 @@ function showTask(task) {
         tasks = rest;
         console.log(rest);
         localStorage.setItem("tasks", JSON.stringify(tasks));
+        savedTasks()
     });
     list.appendChild(deleteButton);
     console.log(taskList);
 }
 tasks.forEach((task) => {
     showTask(task);
-});
+}); savedTasks()
 
 function formatTime(seconds) {
     const minutes = Math.floor(seconds / 60);
@@ -190,5 +196,19 @@ function showSession(session) {
 sessions.forEach((session) => {
     showSession(session);
 })
+
+function savedTasks() {
+    select.textContent = "";
+    const geenTaak = document.createElement("option")
+    geenTaak.value = ""
+    geenTaak.textContent = "Geen taak";
+    select.appendChild(geenTaak);
+    tasks.forEach((task) => {
+        const option = document.createElement("option");
+        option.value = task.id;
+        option.textContent = task.title;
+        select.appendChild(option);
+    })
+}
 
 button.addEventListener("click", addTask);
