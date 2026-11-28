@@ -180,8 +180,14 @@ finishBtn.addEventListener("click", () => {
     } else {
         taskId = Number(select.value);
     }
+    const task = tasks.find(t => t.id === taskId);
+    let taskTitle = null;
+    if (task) {
+        taskTitle = task.title;
+    }
     const session = {
         taskId: taskId,
+        taskTitle: taskTitle,
         duration: seconds,
         date: new Date().toLocaleString()
     };
@@ -195,10 +201,9 @@ finishBtn.addEventListener("click", () => {
 
 function showSession(session) {
     const list = document.createElement("li");
-    const task = tasks.find(t => t.id === session.taskId);
     list.textContent = session.date + " - " + formatTime(session.duration);
-    if (task) {
-        list.textContent = list.textContent + " - " + task.title;
+    if (session.taskTitle) {
+        list.textContent = list.textContent + " - " + session.taskTitle;
     }
     sessionHistory.prepend(list);
     h3.hidden = true
