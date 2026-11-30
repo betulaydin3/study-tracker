@@ -14,6 +14,10 @@ const sessionHistory = document.querySelector("#session-history");
 const h3 = document.querySelector("#h3");
 const paragraph = document.querySelector("#p");
 const select = document.querySelector("select")
+const sessionDisplay = document.querySelector("#session-display")
+const sessionCount = document.querySelector("#session-count")
+const totalTime = document.querySelector("#total-time")
+
 
 h3.hidden = true;
 paragraph.hidden = true;
@@ -195,7 +199,7 @@ finishBtn.addEventListener("click", () => {
     sessions.push(session);
     localStorage.setItem("sessions", JSON.stringify(sessions));
     showSession(session);
-    console.log(sessions);
+    updateStats();
     reset();
 });
 
@@ -211,7 +215,8 @@ function showSession(session) {
 }
 sessions.forEach((session) => {
     showSession(session);
-})
+}) 
+updateStats()
 
 function savedTasks() {
     select.textContent = "";
@@ -225,6 +230,19 @@ function savedTasks() {
         option.textContent = task.title;
         select.appendChild(option);
     })
+}
+function formatDuration(totalSeconds) {
+const hours = Math.floor(totalSeconds / 3600);
+const rest = totalSeconds % 3600;
+const minutes = Math.floor(rest / 60);
+const time = `Je hebt ${hours}u ${minutes}m gestudeerd.`
+return time;
+}
+
+function updateStats() {
+sessionCount.textContent = `Aantal sessies: ${sessions.length}`;
+const totalSeconds = sessions.reduce((total, session) => total + session.duration, 0);
+totalTime.textContent = formatDuration(totalSeconds)
 }
 
 button.addEventListener("click", addTask);
