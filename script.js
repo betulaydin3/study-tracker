@@ -18,6 +18,7 @@ const sessionDisplay = document.querySelector("#session-display");
 const sessionCount = document.querySelector("#session-count");
 const totalTime = document.querySelector("#total-time");
 const oneDay = 24 * 60 * 60 * 1000;
+const weekTime = document.querySelector("#week-time")
 
 
 h3.hidden = true;
@@ -195,7 +196,7 @@ finishBtn.addEventListener("click", () => {
         taskTitle: taskTitle,
         duration: seconds,
         date: new Date().toLocaleString(),
-        timestamp: new Date()
+        timestamp: Date.now()
     };
     console.log(seconds);
     sessions.push(session);
@@ -237,25 +238,25 @@ function formatDuration(totalSeconds) {
     const hours = Math.floor(totalSeconds / 3600);
     const rest = totalSeconds % 3600;
     const minutes = Math.floor(rest / 60);
-    const time = `Je hebt ${hours}u ${minutes}m gestudeerd.`
-    return time;
+    return `${hours}u ${minutes}m`;
+
 }
 
 function updateStats() {
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    const todayStart = now.getTime();
+    let dayNumber = new Date().getDay();
+    if (dayNumber === 0) {
+        dayNumber = 7;
+    }
     sessionCount.textContent = `Aantal sessies: ${sessions.length}`;
     const totalSeconds = sessions.reduce((total, session) => total + session.duration, 0);
-    totalTime.textContent = formatDuration(totalSeconds)
+    const weekStart = todayStart - (dayNumber - 1) * oneDay;
+    const weekSessions = sessions.filter(session => session.timestamp >= weekStart);
+    const weekSeconds = weekSessions.reduce((total, session) => total + session.duration, 0);
+    totalTime.textContent = `Totaal: ${formatDuration(totalSeconds)}`;
+    weekTime.textContent = `Deze week: ${formatDuration(weekSeconds)}`;
 }
-
-const now = new Date();
-now.setHours(0, 0, 0, 0);
-const todayStart = now.getTime();
-let dayNumber = new Date().getDay();
-if (dayNumber === 0) {
-    dayNumber = 7;
-}
-
-const weekStart = todayStart - (dayNumber - 1) * oneDay;
-console.log(weekStart);
 
 button.addEventListener("click", addTask);
