@@ -13,10 +13,11 @@ const finishBtn = document.querySelector("#finish-btn");
 const sessionHistory = document.querySelector("#session-history");
 const h3 = document.querySelector("#h3");
 const paragraph = document.querySelector("#p");
-const select = document.querySelector("select")
-const sessionDisplay = document.querySelector("#session-display")
-const sessionCount = document.querySelector("#session-count")
-const totalTime = document.querySelector("#total-time")
+const select = document.querySelector("select");
+const sessionDisplay = document.querySelector("#session-display");
+const sessionCount = document.querySelector("#session-count");
+const totalTime = document.querySelector("#total-time");
+const oneDay = 24 * 60 * 60 * 1000;
 
 
 h3.hidden = true;
@@ -193,7 +194,8 @@ finishBtn.addEventListener("click", () => {
         taskId: taskId,
         taskTitle: taskTitle,
         duration: seconds,
-        date: new Date().toLocaleString()
+        date: new Date().toLocaleString(),
+        timestamp: new Date()
     };
     console.log(seconds);
     sessions.push(session);
@@ -215,7 +217,7 @@ function showSession(session) {
 }
 sessions.forEach((session) => {
     showSession(session);
-}) 
+})
 updateStats()
 
 function savedTasks() {
@@ -232,17 +234,28 @@ function savedTasks() {
     })
 }
 function formatDuration(totalSeconds) {
-const hours = Math.floor(totalSeconds / 3600);
-const rest = totalSeconds % 3600;
-const minutes = Math.floor(rest / 60);
-const time = `Je hebt ${hours}u ${minutes}m gestudeerd.`
-return time;
+    const hours = Math.floor(totalSeconds / 3600);
+    const rest = totalSeconds % 3600;
+    const minutes = Math.floor(rest / 60);
+    const time = `Je hebt ${hours}u ${minutes}m gestudeerd.`
+    return time;
 }
 
 function updateStats() {
-sessionCount.textContent = `Aantal sessies: ${sessions.length}`;
-const totalSeconds = sessions.reduce((total, session) => total + session.duration, 0);
-totalTime.textContent = formatDuration(totalSeconds)
+    sessionCount.textContent = `Aantal sessies: ${sessions.length}`;
+    const totalSeconds = sessions.reduce((total, session) => total + session.duration, 0);
+    totalTime.textContent = formatDuration(totalSeconds)
 }
+
+const now = new Date();
+now.setHours(0, 0, 0, 0);
+const todayStart = now.getTime();
+let dayNumber = new Date().getDay();
+if (dayNumber === 0) {
+    dayNumber = 7;
+}
+
+const weekStart = todayStart - (dayNumber - 1) * oneDay;
+console.log(weekStart);
 
 button.addEventListener("click", addTask);
