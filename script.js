@@ -280,13 +280,13 @@ function getDayIndex(timestamp) {
 
 function getMinutesPerDay(sessions) {
     const weekStart = getWeekStart();
-    const weekSessions = sessions.filter(session => session.timestamp >= weekStart);    
+    const weekSessions = sessions.filter(session => session.timestamp >= weekStart);
     const result = [0, 0, 0, 0, 0, 0, 0];
     weekSessions.forEach(session => {
         const index = getDayIndex(session.timestamp);
-        result[index] = result[index] + Math.round(session.duration / 60);
+        result[index] = result[index] + session.duration;
     });
-    return result;
+    return result.map(seconds => Math.floor(seconds / 60));
 }
 
 const canvas = document.querySelector("#week-chart");
