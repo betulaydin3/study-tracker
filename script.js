@@ -203,6 +203,7 @@ finishBtn.addEventListener("click", () => {
     console.log(seconds);
     sessions.push(session);
     localStorage.setItem("sessions", JSON.stringify(sessions));
+    updateChart();
     showSession(session);
     updateStats();
     reset();
@@ -263,18 +264,41 @@ function updateStats() {
 
 button.addEventListener("click", addTask);
 
+function getDayIndex(timestamp) {
+    let day = new Date(timestamp).getDay()
+    if (day === 0) {
+        day = 7;
+    }
+    return day - 1;
+}
+
+function getMinutesPerDay(sessions) {
+    const result = [0, 0, 0, 0, 0, 0, 0];
+
+    sessions.forEach(session => {
+        const index = getDayIndex(session.timestamp);
+        result[index] = result[index] + Math.round(session.duration / 60);
+    });
+    return result;
+}
 
 const canvas = document.querySelector("#week-chart");
 
-new Chart(canvas, {
-  type: "bar",
-  data: {
-    labels: ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"],
-    datasets: [
-      {
-        label: "Minuten",
-        data: [30, 45, 0, 60, 20, 0, 90],
-      },
-    ],
-  },
-});
+const weekChart = new Chart(canvas, {
+    type: "bar",
+    data: {
+        labels: ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"],
+        datasets: [
+            {
+                label: "Minuten",
+                data: getMinutesPerDay(sessions),
+            },
+        ],
+    },
+},
+);
+
+function updateChart() {
+    weekChart.data.datasets[0].data = getMinutesPerDay(sessions);
+    weekChart.update();
+}
