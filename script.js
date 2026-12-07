@@ -245,7 +245,7 @@ function formatDuration(totalSeconds) {
 
 }
 
-function updateStats() {
+function getWeekStart() {
     const now = new Date();
     now.setHours(0, 0, 0, 0);
     const todayStart = now.getTime();
@@ -253,10 +253,16 @@ function updateStats() {
     if (dayNumber === 0) {
         dayNumber = 7;
     }
+    const weekStart = todayStart - (dayNumber - 1) * oneDay;
+    return weekStart;
+}
+
+function updateStats() {
+    const weekStart = getWeekStart();
+    const weekSessions = sessions.filter(session => session.timestamp >= weekStart);
+    getWeekStart();
     sessionCount.textContent = `Aantal sessies: ${sessions.length}`;
     const totalSeconds = sessions.reduce((total, session) => total + session.duration, 0);
-    const weekStart = todayStart - (dayNumber - 1) * oneDay;
-    const weekSessions = sessions.filter(session => session.timestamp >= weekStart);
     const weekSeconds = weekSessions.reduce((total, session) => total + session.duration, 0);
     totalTime.textContent = `Totaal: ${formatDuration(totalSeconds)}`;
     weekTime.textContent = `Deze week: ${formatDuration(weekSeconds)}`;
@@ -273,9 +279,10 @@ function getDayIndex(timestamp) {
 }
 
 function getMinutesPerDay(sessions) {
+    const weekStart = getWeekStart();
+    const weekSessions = sessions.filter(session => session.timestamp >= weekStart);    
     const result = [0, 0, 0, 0, 0, 0, 0];
-
-    sessions.forEach(session => {
+    weekSessions.forEach(session => {
         const index = getDayIndex(session.timestamp);
         result[index] = result[index] + Math.round(session.duration / 60);
     });
