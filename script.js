@@ -1,3 +1,5 @@
+import Chart from "chart.js/auto";
+
 const input = document.querySelector("#task-input");
 const button = document.querySelector("button")
 let string = localStorage.getItem("tasks");
@@ -260,3 +262,19 @@ function updateStats() {
 }
 
 button.addEventListener("click", addTask);
+
+
+const canvas = document.querySelector("#week-chart");
+
+new Chart(canvas, {
+  type: "bar",
+  data: {
+    labels: ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"],
+    datasets: [
+      {
+        label: "Minuten",
+        data: [30, 45, 0, 60, 20, 0, 90],
+      },
+    ],
+  },
+});
