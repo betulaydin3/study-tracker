@@ -1,0 +1,218 @@
+@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Caveat:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap');
+
+/* 1. Theme */
+:root {
+    --bg: #fff7ff;
+    --paper: #fffdf8;
+    --ink: #2c2340;
+    --pink: #ff4fa3;
+    --pink-light: #ffb5d7;
+    --purple: #b78cff;
+    --purple-light: #ead8ff;
+    --cyan: #63e6ff;
+    --cyan-light: #d9faff;
+    --mint: #7ff0c7;
+    --yellow: #ffe666;
+    --yellow-light: #fff5b8;
+    --border: 2px solid var(--ink);
+    --shadow: 4px 4px 0 var(--ink);
+    --title-font: "Bungee", sans-serif;
+    --body-font: "Space Grotesk", sans-serif;
+    --note-font: "Caveat", cursive;
+}
+
+/* 2. Base */
+* { box-sizing: border-box; }
+
+body {
+    max-width: 1200px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 32px;
+    font-family: var(--body-font);
+    color: var(--ink);
+    background-color: var(--bg);
+    background-image:
+        linear-gradient(to right, #b78cff2e 1px, transparent 1px),
+        linear-gradient(to bottom, #63e6ff2e 1px, transparent 1px);
+    background-size: 28px 28px;
+}
+
+h1, h2 { font-family: var(--title-font); }
+h1 { font-size: clamp(24px, 4vw, 36px); margin: 8px 0; }
+h2 { font-size: clamp(1.4rem, 2.5vw, 2rem); margin: 0 0 24px; }
+h3 { font: 700 1.8rem var(--note-font); }
+
+/* 3. Shared components */
+.page-header, .stat-card, .card, button, #task-input, #select, #timer-display {
+    border: var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+}
+
+button, #task-input, #select {
+    font: inherit;
+    color: inherit;
+    padding: 12px 16px;
+}
+
+button {
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+}
+
+button:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--ink);
+}
+
+button:active {
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0 var(--ink);
+}
+
+:where(button, input, select):focus-visible {
+    outline: 3px dashed var(--ink);
+    outline-offset: 3px;
+}
+
+#task-input, #select { background: var(--paper); width: 100%; }
+#button { background: var(--pink); white-space: nowrap; }
+#all-tasks-btn { background: var(--yellow); }
+#active-btn { background: var(--cyan); }
+#completed-btn, #start-btn { background: var(--mint); }
+#pause-btn { background: var(--purple-light); }
+#reset-btn { background: var(--yellow-light); }
+#finish-btn {
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    width: 100%;
+}
+
+/* 4. Header and layout */
+.page-header {
+    background: var(--pink-light);
+    padding: 24px;
+    margin-bottom: 28px;
+}
+
+.page-header p { margin: 0; }
+.eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; }
+
+.dashboard { display: flex; flex-direction: column; gap: 24px; }
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.card {
+    background: var(--paper);
+    border-radius: 24px;
+    padding: 24px;
+    min-width: 0;
+}
+
+/* 5. Statistics */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.stat-card { padding: 18px; }
+.stat-card span { font-size: 14px; font-weight: 700; }
+.stat-card p { margin: 10px 0 0; font-size: 22px; font-weight: 700; }
+.sage { background: var(--pink-light); }
+.lilac { background: var(--cyan); }
+.peach { background: var(--yellow); }
+
+/* 6. Tasks and lists */
+.task-form, .filters, .timer-controls { display: flex; gap: 10px; }
+#task-input { flex: 1; min-width: 0; }
+.filters, .timer-controls { flex-wrap: wrap; }
+.filters { margin: 20px 0; }
+.filters button, .timer-controls button { flex: 1; min-height: 48px; }
+
+#task-list, #session-history { list-style: none; margin: 0; padding: 0; }
+#task-list li, #session-history li {
+    background: white;
+    border: var(--border);
+    border-radius: 16px;
+    box-shadow: 3px 3px 0 var(--ink);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+#task-list li { display: flex; align-items: center; gap: 12px; }
+#task-list li button {
+    margin-left: auto;
+    background: var(--pink-light);
+    font-size: .8rem;
+    padding: 8px 12px;
+    box-shadow: 2px 2px 0 var(--ink);
+}
+
+#task-list input[type="checkbox"] {
+    order: -1;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--mint);
+    cursor: pointer;
+}
+
+/* 7. Timer */
+.timer-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+}
+
+.timer-card h2 { margin-bottom: 0; }
+.timer-controls { width: 100%; }
+#timer-display {
+    width: min(220px, 100%);
+    aspect-ratio: 1;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--cyan-light), var(--purple-light));
+    font-family: var(--title-font);
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 8. Chart, history and footer */
+.chart-container { width: 100%; min-width: 0; }
+#session-history { max-height: 320px; overflow-y: auto; padding: 0 5px 5px 0; }
+#h3 { color: #a92368; margin: 10px 0 8px; }
+#p { color: #5f5575; margin: 0; }
+footer {
+    text-align: center;
+    font-family: var(--note-font);
+    font-size: 26px;
+    padding: 32px 0 12px;
+}
+
+/* 9. Responsive design */
+@media (max-width: 768px) {
+    body { padding: 16px; }
+    .dashboard-grid, .stats { grid-template-columns: 1fr; }
+    .card { padding: 20px; }
+}
+
+@media (max-width: 420px) {
+    .task-form { flex-wrap: wrap; }
+    #task-input, #button { flex-basis: 100%; }
+    #task-list li { flex-wrap: wrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button { transition: none; }
+}
