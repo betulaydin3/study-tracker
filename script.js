@@ -1,7 +1,7 @@
 import Chart from "chart.js/auto";
 
 const input = document.querySelector("#task-input");
-const button = document.querySelector("button")
+const button = document.querySelector("#button");
 let string = localStorage.getItem("tasks");
 let sessionString = localStorage.getItem("sessions");
 const taskList = document.querySelector("#task-list");
@@ -296,11 +296,15 @@ const weekChart = new Chart(canvas, {
     data: {
         labels: ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"],
         datasets: [
-            {
-                label: "Minuten",
-                data: getMinutesPerDay(sessions),
-            },
-        ],
+    {
+        label: "Minuten",
+        data: getMinutesPerDay(sessions),
+        backgroundColor: "#a8b99a",
+        borderRadius: 6,
+        borderSkipped: false,
+        maxBarThickness: 36,
+    },
+],
     },
 },
 );

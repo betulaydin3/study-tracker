@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,37 +8,96 @@
 </head>
 
 <body>
-    <input id="task-input" type="text">
-    <button id="button">Add Task</button>
-    <button id="all-tasks-btn">All tasks</button>
-    <button id="completed-btn">Completed</button>
-    <button id="active-btn">Active</button>
+    <header class="page-header">
+        <p class="eyebrow">MY LITTLE STUDY SPACE</p>
+        <h1>Hello, let's study! ✧</h1>
+        <p>Small steps, big dreams.</p>
+    </header>
 
-    <button id="start-btn">start</button>
-    <button id="pause-btn">Pause</button>
-    <button id="reset-btn">Reset</button>
-    <button id="finish-btn">Finish Session</button>
-    <div id="timer-display">00:00</div>
-    <div id="session-display">
-        <p id="session-count"></p>
-        <p id="total-time"></p>
-        <p id="week-time"></p>
-        <div class="chart-container">
-            <canvas id="week-chart"></canvas>
+    <main class="dashboard">
+
+        <section id="session-display" class="stats">
+            <div class="stat-card sage">
+                <span>Focus sessions</span>
+                <p id="session-count"></p>
+            </div>
+
+            <div class="stat-card lilac">
+                <span>Study time</span>
+                <p id="total-time"></p>
+            </div>
+
+            <div class="stat-card peach">
+                <span>Weekly progress</span>
+                <p id="week-time"></p>
+            </div>
+        </section>
+
+        <div class="dashboard-grid">
+
+            <section class="card task-card">
+                <h2>Today's to-do</h2>
+
+                <div class="task-form">
+                    <input id="task-input" type="text"
+                           aria-label="Task name"
+                           placeholder="Write a little task...">
+                    <button id="button">+ Add</button>
+                </div>
+
+                <div class="filters">
+                    <button id="all-tasks-btn">All</button>
+                    <button id="active-btn">Active</button>
+                    <button id="completed-btn">Completed</button>
+                </div>
+
+                <ul id="task-list"></ul>
+            </section>
+
+            <section class="card timer-card">
+                <h2>Focus time</h2>
+
+                <div id="timer-display">00:00</div>
+
+                <label for="select">What are you studying?</label>
+                <select id="select"></select>
+
+                <div class="timer-controls">
+                    <button id="start-btn">Start</button>
+                    <button id="pause-btn">Pause</button>
+                    <button id="reset-btn">Reset</button>
+                </div>
+
+                <button id="finish-btn">Finish session ♡</button>
+            </section>
+
+            <section class="card progress-card">
+                <h2>Weekly progress</h2>
+
+                <div class="chart-container">
+                    <canvas id="week-chart"></canvas>
+                </div>
+            </section>
+
+            <section class="card history-card">
+                <h2>Study memories</h2>
+
+                <ul id="session-history"></ul>
+
+                <h3 id="h3">No study sessions yet</h3>
+                <p id="p">
+                    Complete your first study session
+                    to see it here.
+                </p>
+            </section>
+
         </div>
-    </div>
+    </main>
 
-    <section>
-        <h2>Study Session History</h2>
-        <ul id="session-history"></ul>
-        <br>
-        <h3 id="h3">No study sessions yet</h3>
-        <p id="p">Complete your first study session to see it here.</p>
-    </section>
-    <select id="select">
-    </select>
-    <ul id="task-list"></ul>
+    <footer>
+        A little progress every day is still progress. ♡
+    </footer>
+
     <script type="module" src="script.js"></script>
 </body>
-
 </html>
