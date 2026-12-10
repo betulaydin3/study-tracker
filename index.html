@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -39,9 +40,7 @@
                 <h2>Today's to-do</h2>
 
                 <div class="task-form">
-                    <input id="task-input" type="text"
-                           aria-label="Task name"
-                           placeholder="Write a little task...">
+                    <input id="task-input" type="text" aria-label="Task name" placeholder="Write a little task...">
                     <button id="button">+ Add</button>
                 </div>
 
@@ -49,6 +48,13 @@
                     <button id="all-tasks-btn">All</button>
                     <button id="active-btn">Active</button>
                     <button id="completed-btn">Completed</button>
+                </div>
+
+                <div class="task-progress">
+                    <p id="progress-text">0 of 0 tasks completed</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
                 </div>
 
                 <ul id="task-list"></ul>
@@ -100,4 +106,5 @@
 
     <script type="module" src="script.js"></script>
 </body>
+
 </html>
