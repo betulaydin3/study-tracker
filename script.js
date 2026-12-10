@@ -296,15 +296,15 @@ const weekChart = new Chart(canvas, {
     data: {
         labels: ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"],
         datasets: [
-    {
-        label: "Minuten",
-        data: getMinutesPerDay(sessions),
-        backgroundColor: "#a8b99a",
-        borderRadius: 6,
-        borderSkipped: false,
-        maxBarThickness: 36,
-    },
-],
+            {
+                label: "Minuten",
+                data: getMinutesPerDay(sessions),
+                backgroundColor: "#a8b99a",
+                borderRadius: 6,
+                borderSkipped: false,
+                maxBarThickness: 36,
+            },
+        ],
     },
 },
 );
@@ -313,3 +313,19 @@ function updateChart() {
     weekChart.data.datasets[0].data = getMinutesPerDay(sessions);
     weekChart.update();
 }
+
+function updateTaskProgress(){
+    let totaal = tasks.length;
+    let done = tasks.filter(tasks => tasks.completed === true);
+    if (tasks.length === 0) {
+        return;
+    } 
+    let percent = done.length / totaal * 100;
+    let rounded = Math.round(percent);
+    console.log(totaal);
+    console.log(done.length);
+    console.log(rounded);
+    return rounded;
+}
+
+updateTaskProgress();
