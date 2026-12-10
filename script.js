@@ -20,7 +20,9 @@ const sessionDisplay = document.querySelector("#session-display");
 const sessionCount = document.querySelector("#session-count");
 const totalTime = document.querySelector("#total-time");
 const oneDay = 24 * 60 * 60 * 1000;
-const weekTime = document.querySelector("#week-time")
+const weekTime = document.querySelector("#week-time");
+const progressFill = document.querySelector("#progress-fill");
+const progressText = document.querySelector("#progress-text");
 
 
 h3.hidden = true;
@@ -100,7 +102,8 @@ function addTask() {
     }
     input.value = "";
     input.focus();
-    savedTasks()
+    savedTasks();
+    updateTaskProgress();
 };
 
 function showTask(task) {
@@ -120,6 +123,7 @@ function showTask(task) {
         localStorage.setItem("tasks", JSON.stringify(tasks));
         renderTasks()
         console.log(task)
+        updateTaskProgress();
     });
     if (task.completed) {
         list.style.textDecoration = "line-through";
@@ -135,7 +139,8 @@ function showTask(task) {
         tasks = rest;
         console.log(rest);
         localStorage.setItem("tasks", JSON.stringify(tasks));
-        savedTasks()
+        savedTasks();
+        updateTaskProgress();
     });
     list.appendChild(deleteButton);
     console.log(taskList);
@@ -260,7 +265,6 @@ function getWeekStart() {
 function updateStats() {
     const weekStart = getWeekStart();
     const weekSessions = sessions.filter(session => session.timestamp >= weekStart);
-    getWeekStart();
     sessionCount.textContent = `Aantal sessies: ${sessions.length}`;
     const totalSeconds = sessions.reduce((total, session) => total + session.duration, 0);
     const weekSeconds = weekSessions.reduce((total, session) => total + session.duration, 0);
@@ -316,16 +320,14 @@ function updateChart() {
 
 function updateTaskProgress(){
     let totaal = tasks.length;
-    let done = tasks.filter(tasks => tasks.completed === true);
-    if (tasks.length === 0) {
-        return;
+    let done = tasks.filter(task => tasks.completed === true);
+    let percent = 0;
+    if (tasks.length > 0) {
+        percent = done.length / totaal * 100;
     } 
-    let percent = done.length / totaal * 100;
     let rounded = Math.round(percent);
-    console.log(totaal);
-    console.log(done.length);
-    console.log(rounded);
-    return rounded;
+    progressFill.style.width = rounded + "%";
+    progressText.textContent = `${done.length} of ${tasks.length} tasks completed`; 
 }
 
 updateTaskProgress();
