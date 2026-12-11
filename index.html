@@ -79,6 +79,17 @@
 
             <section class="card progress-card">
                 <h2>Weekly progress</h2>
+                <div class="goal">
+                    <label for="goal-input">Weekly goal (hours)</label>
+                    <div class="goal-form">
+                        <input id="goal-input" type="number" min="0" step="0.5" placeholder="e.g. 10">
+                        <button id="goal-btn">Set goal</button>
+                    </div>
+                    <p id="goal-text">Set a goal</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="goal-fill"></div>
+                    </div>
+                </div>
 
                 <div class="chart-container">
                     <canvas id="week-chart"></canvas>

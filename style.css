@@ -286,6 +286,36 @@ footer {
     transition: width .3s;
 }
 
+.goal { margin-bottom: 20px; }
+
+.goal label {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.goal-form {
+    display: flex;
+    gap: 8px;
+    margin: 6px 0 12px;
+}
+
+.goal-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px;
+    border: var(--border);
+    border-radius: 8px;
+    background: var(--cream);
+}
+
+#goal-text {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+#goal-fill { width: 0; }
+
 /* 9. Responsive design */
 @media (max-width: 768px) {
     body { padding: 20px; }

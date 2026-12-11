@@ -23,6 +23,10 @@ const oneDay = 24 * 60 * 60 * 1000;
 const weekTime = document.querySelector("#week-time");
 const progressFill = document.querySelector("#progress-fill");
 const progressText = document.querySelector("#progress-text");
+const goalInput = document.querySelector("#goal-input")
+const goalBtn = document.querySelector("#goal-btn")
+const goalText = document.querySelector("#goal-text")
+const goalFill = document.querySelector("#goal-fill")
 
 
 h3.hidden = true;
@@ -43,6 +47,8 @@ if (string !== null) {
 } else {
     tasks = [];
 }
+
+let goalHours = Number(localStorage.getItem("goal"));
 const completedBtn = document.querySelector("#completed-btn");
 
 completedBtn.addEventListener("click", () => {
@@ -329,5 +335,15 @@ function updateTaskProgress(){
     progressFill.style.width = rounded + "%";
     progressText.textContent = `${done.length} of ${tasks.length} tasks completed`; 
 }
+
+goalBtn.addEventListener("click", () => {
+    const hours = Number(goalInput.value);
+    if (Number.isNaN(hours) || hours <= 0) {
+        return;
+    }
+    localStorage.setItem("goal", hours);
+    goalHours = hours;
+    goalInput.value = "";
+});
 
 updateTaskProgress();
