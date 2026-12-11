@@ -322,6 +322,31 @@ footer {
 
 #goal-fill { width: 0; }
 
+/* User experience improvements */
+
+#task-list .empty-state {
+    display: block;
+    padding: 28px 12px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    border-bottom: none;
+}
+
+.filters button.selected {
+    background: var(--lilac);
+    font-weight: 700;
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
 /* 9. Responsive design */
 @media (max-width: 768px) {
     body { padding: 20px; }

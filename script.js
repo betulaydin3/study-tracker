@@ -2,8 +2,6 @@ import Chart from "chart.js/auto";
 
 const input = document.querySelector("#task-input");
 const button = document.querySelector("#button");
-let string = localStorage.getItem("tasks");
-let sessionString = localStorage.getItem("sessions");
 const taskList = document.querySelector("#task-list");
 let display = "all";
 let seconds = 0;
@@ -19,7 +17,6 @@ const select = document.querySelector("select");
 const sessionDisplay = document.querySelector("#session-display");
 const sessionCount = document.querySelector("#session-count");
 const totalTime = document.querySelector("#total-time");
-const oneDay = 24 * 60 * 60 * 1000;
 const weekTime = document.querySelector("#week-time");
 const progressFill = document.querySelector("#progress-fill");
 const progressText = document.querySelector("#progress-text");
@@ -32,61 +29,104 @@ const goalFill = document.querySelector("#goal-fill")
 h3.hidden = true;
 paragraph.hidden = true;
 
-let sessions = [];
-if (sessionString !== null) {
-    sessions = JSON.parse(sessionString);
-}
+let tasks = loadArray("tasks", task =>
+    task !== null &&
+    typeof task === "object" &&
+    typeof task.title === "string" &&
+    typeof task.completed === "boolean" &&
+    Number.isFinite(task.id)
+);
+
+let sessions = loadArray("sessions", session =>
+    session !== null &&
+    typeof session === "object" &&
+    Number.isFinite(session.duration) &&
+    session.duration >= 0 &&
+    Number.isFinite(session.timestamp) &&
+    typeof session.date === "string"
+);
+
 if (sessions.length === 0) {
     h3.hidden = false;
     paragraph.hidden = false;
 }
 
-let tasks = [];
-if (string !== null) {
-    tasks = JSON.parse(string);
-} else {
-    tasks = [];
-}
+const savedGoal = Number(localStorage.getItem("goal"));
 
-let goalHours = Number(localStorage.getItem("goal"));
+let goalHours = 0;
+if (Number.isFinite(savedGoal) && savedGoal > 0) {
+    goalHours = savedGoal;
+}
 const completedBtn = document.querySelector("#completed-btn");
 
+// Read saved data. Return an empty array if the data is invalid.
+function loadArray(key, isValid) {
+    try {
+        const data = JSON.parse(localStorage.getItem(key));
+
+        if (!Array.isArray(data)) {
+            return [];
+        }
+
+        return data.filter(isValid);
+    } catch (error) {
+        console.warn(`Could not load ${key}:`, error);
+        return [];
+    }
+}
+
 completedBtn.addEventListener("click", () => {
-    display = "completed"
-    taskList.textContent = ""
-    const completedTasks = tasks.filter(t => t.completed === true);
-    completedTasks.forEach((task) => { showTask(task); });
-    renderTasks()
+    display = "completed";
+    renderTasks();
 });
+
 
 const activeBtn = document.querySelector("#active-btn");
 
 activeBtn.addEventListener("click", () => {
-    display = "active"
-    taskList.textContent = ""
-    const activeTasks = tasks.filter(t => t.completed === false);
-    activeTasks.forEach((task) => { showTask(task); });
-    renderTasks()
+    display = "active";
+    renderTasks();
 });
 
 
 const allTasksBtn = document.querySelector("#all-tasks-btn");
 
 allTasksBtn.addEventListener("click", () => {
-    tasks.forEach((task) => { showTask(task); });
-    display = "all"
+    display = "all";
     renderTasks();
 });
 
 function renderTasks() {
-    taskList.textContent = ""
+    taskList.textContent = "";
     let toShow = tasks;
+
     if (display === "active") {
-        toShow = tasks.filter(t => t.completed === false);;
+        toShow = tasks.filter(t => !t.completed);
     } else if (display === "completed") {
-        toShow = tasks.filter(t => t.completed === true);
+        toShow = tasks.filter(t => t.completed);
     }
-    toShow.forEach((task) => { showTask(task); });
+
+    allTasksBtn.classList.toggle("selected", display === "all");
+    activeBtn.classList.toggle("selected", display === "active");
+    completedBtn.classList.toggle("selected", display === "completed");
+
+    if (toShow.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty-state";
+
+        if (display === "active") {
+            empty.textContent = "You're all caught up! ♡";
+        } else if (display === "completed") {
+            empty.textContent = "No completed tasks yet.";
+        } else {
+            empty.textContent = "Add your first little task. ♡";
+        }
+
+        taskList.appendChild(empty);
+        return;
+    }
+
+    toShow.forEach(task => showTask(task));
 }
 
 function addTask() {
@@ -104,7 +144,7 @@ function addTask() {
     console.log(tasks)
     localStorage.setItem("tasks", JSON.stringify(tasks));
     if (display === "active" || display === "all") {
-        showTask(task);
+        renderTasks();
     }
     input.value = "";
     input.focus();
@@ -123,21 +163,14 @@ function showTask(task) {
     checkbox.checked = task.completed;
     checkbox.addEventListener("change", () => {
         task.completed = checkbox.checked;
-        if (task.completed) {
-            list.classList.toggle("completed", task.completed);
-        } else {
-            list.style.textDecoration = "";
-        }
         localStorage.setItem("tasks", JSON.stringify(tasks));
         renderTasks()
         console.log(task)
         updateTaskProgress();
     });
     if (task.completed) {
-        list.classList.toggle("completed", task.completed);
-    } else {
-        list.style.textDecoration = "";
-    };
+        list.classList.add("completed");
+    }
     list.appendChild(checkbox);
     const deleteButton = document.createElement("button")
     deleteButton.textContent = "Delete";
@@ -149,13 +182,13 @@ function showTask(task) {
         localStorage.setItem("tasks", JSON.stringify(tasks));
         savedTasks();
         updateTaskProgress();
+        renderTasks();
     });
     list.appendChild(deleteButton);
     console.log(taskList);
 }
-tasks.forEach((task) => {
-    showTask(task);
-}); savedTasks()
+renderTasks();
+savedTasks();
 
 function formatTime(seconds) {
     const minutes = Math.floor(seconds / 60);
@@ -165,6 +198,21 @@ function formatTime(seconds) {
 
 const startBtn = document.querySelector("#start-btn");
 
+// Decide which timer buttons can be clicked.
+function updateTimerControls() {
+    if (timerId !== null) {
+        startBtn.disabled = true;
+        pauseBtn.disabled = false;
+        resetBtn.disabled = false;
+    } else {
+        startBtn.disabled = false;
+        pauseBtn.disabled = true;
+        resetBtn.disabled = seconds === 0;
+    }
+
+    finishBtn.disabled = seconds === 0;
+}
+
 startBtn.addEventListener("click", () => {
     if (timerId !== null) {
         return;
@@ -172,12 +220,15 @@ startBtn.addEventListener("click", () => {
     timerId = setInterval(() => {
         seconds = seconds + 1;
         timerDisplay.textContent = formatTime(seconds);
+        updateTimerControls();
     }, 1000);
+    updateTimerControls();
 });
 
 pauseBtn.addEventListener("click", () => {
     clearInterval(timerId);
     timerId = null;
+    updateTimerControls();
 });
 
 function reset() {
@@ -185,6 +236,7 @@ function reset() {
     clearInterval(timerId);
     timerId = null;
     timerDisplay.textContent = formatTime(seconds);
+    updateTimerControls();
 };
 
 resetBtn.addEventListener("click", () => {
@@ -262,13 +314,12 @@ function formatDuration(totalSeconds) {
 function getWeekStart() {
     const now = new Date();
     now.setHours(0, 0, 0, 0);
-    const todayStart = now.getTime();
-    let dayNumber = new Date().getDay();
+    let dayNumber = now.getDay();
     if (dayNumber === 0) {
         dayNumber = 7;
     }
-    const weekStart = todayStart - (dayNumber - 1) * oneDay;
-    return weekStart;
+    now.setDate(now.getDate() - (dayNumber - 1));
+    return now.getTime();
 }
 
 function updateStats() {
@@ -366,14 +417,26 @@ function updateTaskProgress() {
 
 goalBtn.addEventListener("click", () => {
     const hours = Number(goalInput.value);
-    if (Number.isNaN(hours) || hours <= 0) {
+
+    if (!Number.isFinite(hours) || hours <= 0) {
+        goalInput.setCustomValidity(
+            "Please enter a goal greater than 0 hours."
+        );
+        goalInput.reportValidity();
         return;
     }
+
+    goalInput.setCustomValidity("");
     localStorage.setItem("goal", hours);
     goalHours = hours;
     goalInput.value = "";
-    updateGoalProgress()
+    updateGoalProgress();
+});
+
+goalInput.addEventListener("input", () => {
+    goalInput.setCustomValidity("");
 });
 
 updateTaskProgress();
-updateGoalProgress()
+updateGoalProgress();
+updateTimerControls();
