@@ -157,6 +157,12 @@ select:focus-visible {
 .filters button:hover { background: var(--lilac); }
 
 /* 6. Tasks and history */
+
+#task-list li.completed span {
+    text-decoration: line-through;
+    color: var(--muted);
+}
+
 #task-list, #session-history {
     list-style: none;
     padding: 0;

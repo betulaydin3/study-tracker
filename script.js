@@ -114,7 +114,9 @@ function addTask() {
 
 function showTask(task) {
     const list = document.createElement("li");
-    list.textContent = task.title;
+    const taskTitle = document.createElement("span");
+    taskTitle.textContent = task.title;
+    list.appendChild(taskTitle);
     taskList.appendChild(list);
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
@@ -122,7 +124,7 @@ function showTask(task) {
     checkbox.addEventListener("change", () => {
         task.completed = checkbox.checked;
         if (task.completed) {
-            list.style.textDecoration = "line-through";
+            list.classList.toggle("completed", task.completed);
         } else {
             list.style.textDecoration = "";
         }
@@ -132,7 +134,7 @@ function showTask(task) {
         updateTaskProgress();
     });
     if (task.completed) {
-        list.style.textDecoration = "line-through";
+        list.classList.toggle("completed", task.completed);
     } else {
         list.style.textDecoration = "";
     };
@@ -240,7 +242,7 @@ function savedTasks() {
     select.textContent = "";
     const geenTaak = document.createElement("option")
     geenTaak.value = ""
-    geenTaak.textContent = "Geen taak";
+    geenTaak.textContent = "No task";
     select.appendChild(geenTaak);
     tasks.forEach((task) => {
         const option = document.createElement("option");
@@ -253,7 +255,7 @@ function formatDuration(totalSeconds) {
     const hours = Math.floor(totalSeconds / 3600);
     const rest = totalSeconds % 3600;
     const minutes = Math.floor(rest / 60);
-    return `${hours}u ${minutes}m`;
+    return `${hours}h ${minutes}m`;
 
 }
 
@@ -271,10 +273,10 @@ function getWeekStart() {
 
 function updateStats() {
     let weekSeconds = getWeekSeconds();
-    sessionCount.textContent = `Aantal sessies: ${sessions.length}`;
     const totalSeconds = sessions.reduce((total, session) => total + session.duration, 0);
-    totalTime.textContent = `Totaal: ${formatDuration(totalSeconds)}`;
-    weekTime.textContent = `Deze week: ${formatDuration(weekSeconds)}`;
+    sessionCount.textContent = sessions.length;
+    totalTime.textContent = formatDuration(totalSeconds);
+    weekTime.textContent = formatDuration(weekSeconds);
 }
 
 function getWeekSeconds() {
@@ -292,11 +294,11 @@ function updateGoalProgress() {
     let goalSeconds = goalHours * 3600;
     const weekSeconds = getWeekSeconds();
     const percent = Math.min(weekSeconds / goalSeconds * 100, 100);
-    const rounded = Math.round(percent);
+    const rounded = Math.floor(percent);
 
     goalFill.style.width = rounded + "%";
 
-    if (rounded >= 100) {
+    if (weekSeconds >= goalSeconds) {
         goalText.textContent = "Goal reached! ♡"
     } else {
         goalText.textContent = `${rounded}% of your weekly goal`;
@@ -330,10 +332,10 @@ const canvas = document.querySelector("#week-chart");
 const weekChart = new Chart(canvas, {
     type: "bar",
     data: {
-        labels: ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"],
+        labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
         datasets: [
             {
-                label: "Minuten",
+                label: "Minutes",
                 data: getMinutesPerDay(sessions),
                 backgroundColor: "#a8b99a",
                 borderRadius: 6,
