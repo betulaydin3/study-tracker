@@ -217,6 +217,7 @@ finishBtn.addEventListener("click", () => {
     updateChart();
     showSession(session);
     updateStats();
+    updateGoalProgress()
     reset();
 });
 
@@ -269,13 +270,38 @@ function getWeekStart() {
 }
 
 function updateStats() {
-    const weekStart = getWeekStart();
-    const weekSessions = sessions.filter(session => session.timestamp >= weekStart);
+    let weekSeconds = getWeekSeconds();
     sessionCount.textContent = `Aantal sessies: ${sessions.length}`;
     const totalSeconds = sessions.reduce((total, session) => total + session.duration, 0);
-    const weekSeconds = weekSessions.reduce((total, session) => total + session.duration, 0);
     totalTime.textContent = `Totaal: ${formatDuration(totalSeconds)}`;
     weekTime.textContent = `Deze week: ${formatDuration(weekSeconds)}`;
+}
+
+function getWeekSeconds() {
+    const weekStart = getWeekStart();
+    const weekSessions = sessions.filter(session => session.timestamp >= weekStart);
+    return weekSessions.reduce((total, session) => total + session.duration, 0);
+}
+
+function updateGoalProgress() {
+    if (goalHours === 0) {
+        goalText.textContent = "Set a goal";
+        goalFill.style.width = "0%";
+        return
+    }
+    let goalSeconds = goalHours * 3600;
+    const weekSeconds = getWeekSeconds();
+    const percent = Math.min(weekSeconds / goalSeconds * 100, 100);
+    const rounded = Math.round(percent);
+
+    goalFill.style.width = rounded + "%";
+
+    if (rounded >= 100) {
+        goalText.textContent = "Goal reached! ♡"
+    } else {
+        goalText.textContent = `${rounded}% of your weekly goal`;
+    }
+
 }
 
 button.addEventListener("click", addTask);
@@ -324,16 +350,16 @@ function updateChart() {
     weekChart.update();
 }
 
-function updateTaskProgress(){
+function updateTaskProgress() {
     let totaal = tasks.length;
-    let done = tasks.filter(task => tasks.completed === true);
+    let done = tasks.filter(task => task.completed === true);
     let percent = 0;
     if (tasks.length > 0) {
         percent = done.length / totaal * 100;
-    } 
+    }
     let rounded = Math.round(percent);
     progressFill.style.width = rounded + "%";
-    progressText.textContent = `${done.length} of ${tasks.length} tasks completed`; 
+    progressText.textContent = `${done.length} of ${tasks.length} tasks completed`;
 }
 
 goalBtn.addEventListener("click", () => {
@@ -344,6 +370,8 @@ goalBtn.addEventListener("click", () => {
     localStorage.setItem("goal", hours);
     goalHours = hours;
     goalInput.value = "";
+    updateGoalProgress()
 });
 
 updateTaskProgress();
+updateGoalProgress()
