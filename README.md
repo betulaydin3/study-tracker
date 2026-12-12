@@ -148,9 +148,13 @@ Through this project, I want to improve my skills in frontend development, backe
 
 ## Project Status
 
-Version 1.0 — Preparing for release.
+Version 1.0 — Released 🚀
 
 This project is part of my personal software engineering learning journey and will continue to evolve as I develop new skills.
+
+## Live Demo
+
+[Try Study Tracker](https://betulaydin3.github.io/study-tracker/)
 
 ## Author
 
